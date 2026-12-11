@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" fill="none">
+  <rect width="1200" height="840" fill="#EAEFEA"/>
+  <defs>
+    <radialGradient id="g4" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="55%" stop-color="#169C4B"/>
+      <stop offset="100%" stop-color="#0A4F25"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="600" cy="430" rx="340" ry="210" transform="rotate(-14 600 430)" stroke="#0F1110" stroke-width="3"/>
+  <ellipse cx="600" cy="430" rx="260" ry="320" transform="rotate(24 600 430)" stroke="#169C4B" stroke-width="4" stroke-dasharray="14 12"/>
+  <circle cx="600" cy="420" r="190" fill="url(#g4)"/>
+  <circle cx="535" cy="355" r="52" fill="#FFFFFF" fill-opacity="0.32"/>
+  <circle cx="885" cy="240" r="46" fill="#0F1110"/>
+  <circle cx="300" cy="590" r="34" fill="#169C4B"/>
+  <text x="90" y="135" fill="#0F1110" font-family="system-ui, sans-serif" font-size="68" font-weight="800" letter-spacing="-3">ORBITAL PLAY</text>
+  <text x="90" y="765" fill="#444946" font-family="monospace" font-size="18" letter-spacing="4">3D MOTION &amp; SCULPTURE · BLENDER</text>
+</svg>

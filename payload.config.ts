@@ -9,9 +9,17 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Projects } from './collections/Projects'
 import { Hero } from './globals/Hero'
 import { Navigation } from './globals/Navigation'
-import { DEFAULT_HERO, DEFAULT_ICONS, DEFAULT_NAVIGATION } from './lib/hero-defaults'
+import { About } from './globals/About'
+import {
+  DEFAULT_ABOUT,
+  DEFAULT_HERO,
+  DEFAULT_ICONS,
+  DEFAULT_NAVIGATION,
+  DEFAULT_PROJECTS,
+} from './lib/hero-defaults'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -42,8 +50,8 @@ export default buildConfig({
     defaultLocale: 'en',
     fallback: true,
   },
-  collections: [Users, Media],
-  globals: [Hero, Navigation],
+  collections: [Users, Media, Projects],
+  globals: [Hero, Navigation, About],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -167,6 +175,129 @@ export default buildConfig({
             ctaHref: DEFAULT_NAVIGATION.ar.ctaHref,
           },
         })
+      }
+
+      // Seed About global for both EN & AR if not yet populated
+      const existingAboutEn = await payload.findGlobal({
+        slug: 'about',
+        locale: 'en',
+        fallbackLocale: false,
+      })
+      if (!existingAboutEn?.manifesto) {
+        await payload.updateGlobal({
+          slug: 'about',
+          locale: 'en',
+          data: {
+            eyebrow: DEFAULT_ABOUT.en.eyebrow,
+            headingAccent: DEFAULT_ABOUT.en.headingAccent,
+            manifesto: DEFAULT_ABOUT.en.manifesto,
+            bio: DEFAULT_ABOUT.en.bio,
+            locationLabel: DEFAULT_ABOUT.en.locationLabel,
+            availabilityLabel: DEFAULT_ABOUT.en.availabilityLabel,
+            disciplines: DEFAULT_ABOUT.en.disciplines,
+            studioCards: DEFAULT_ABOUT.en.studioCards.map((c) => ({
+              tag: c.tag,
+              title: c.title,
+              caption: c.caption,
+              fallbackImage: c.imageUrl,
+              tone: c.tone,
+            })),
+          },
+        })
+      }
+
+      const existingAboutAr = await payload.findGlobal({
+        slug: 'about',
+        locale: 'ar',
+        fallbackLocale: false,
+      })
+      if (!existingAboutAr?.manifesto) {
+        const currentAboutEn = await payload.findGlobal({
+          slug: 'about',
+          locale: 'en',
+        })
+        const existingDisc = Array.isArray(currentAboutEn?.disciplines)
+          ? currentAboutEn.disciplines
+          : []
+        const existingCards = Array.isArray(currentAboutEn?.studioCards)
+          ? currentAboutEn.studioCards
+          : []
+
+        await payload.updateGlobal({
+          slug: 'about',
+          locale: 'ar',
+          data: {
+            eyebrow: DEFAULT_ABOUT.ar.eyebrow,
+            headingAccent: DEFAULT_ABOUT.ar.headingAccent,
+            manifesto: DEFAULT_ABOUT.ar.manifesto,
+            bio: DEFAULT_ABOUT.ar.bio,
+            locationLabel: DEFAULT_ABOUT.ar.locationLabel,
+            availabilityLabel: DEFAULT_ABOUT.ar.availabilityLabel,
+            disciplines: DEFAULT_ABOUT.ar.disciplines.map((d, idx) => ({
+              id: existingDisc[idx]?.id ?? undefined,
+              title: d.title,
+              summary: d.summary,
+              tools: d.tools,
+            })),
+            studioCards: DEFAULT_ABOUT.ar.studioCards.map((c, idx) => ({
+              id: existingCards[idx]?.id ?? undefined,
+              tag: c.tag,
+              title: c.title,
+              caption: c.caption,
+              fallbackImage: c.imageUrl,
+              tone: c.tone,
+            })),
+          },
+        })
+      }
+
+      // Seed default EN & AR Projects if collection is empty
+      const existingProjects = await payload.find({
+        collection: 'projects',
+        limit: 1,
+      })
+      if (existingProjects.totalDocs === 0) {
+        for (let i = 0; i < DEFAULT_PROJECTS.en.length; i++) {
+          const enProj = DEFAULT_PROJECTS.en[i]
+          const arProj = DEFAULT_PROJECTS.ar[i]
+
+          const created = await payload.create({
+            collection: 'projects',
+            locale: 'en',
+            data: {
+              title: enProj.title,
+              slug: enProj.slug,
+              category: enProj.category,
+              year: enProj.year,
+              order: i + 1,
+              featured: enProj.featured,
+              summary: enProj.summary,
+              role: enProj.role,
+              client: enProj.client,
+              fallbackCover: enProj.coverUrl,
+              tags: enProj.tags.map((t) => ({ label: t })),
+            },
+          })
+
+          if (arProj) {
+            const existingTags = Array.isArray(created.tags) ? created.tags : []
+            await payload.update({
+              collection: 'projects',
+              id: created.id,
+              locale: 'ar',
+              data: {
+                title: arProj.title,
+                summary: arProj.summary,
+                role: arProj.role,
+                client: arProj.client,
+                tags: arProj.tags.map((t, tIdx) => ({
+                  id: existingTags[tIdx]?.id ?? undefined,
+                  label: t,
+                })),
+              },
+            })
+          }
+        }
       }
     } catch (err) {
       payload.logger.warn({ err }, 'Skipped initial Hero/Navigation localization seed')

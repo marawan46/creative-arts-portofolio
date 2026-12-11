@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    projects: Project;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +79,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -90,10 +92,12 @@ export interface Config {
   globals: {
     hero: Hero;
     navigation: Navigation;
+    about: About;
   };
   globalsSelect: {
     hero: HeroSelect<false> | HeroSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
+    about: AboutSelect<false> | AboutSelect<true>;
   };
   locale: 'en' | 'ar';
   widgets: {
@@ -417,6 +421,111 @@ export interface NavigationSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
+}
+
+export interface About {
+  id: number;
+  eyebrow: string;
+  headingAccent: string;
+  manifesto: string;
+  bio: string;
+  locationLabel: string;
+  availabilityLabel: string;
+  disciplines?:
+    | {
+        title: string;
+        summary: string;
+        tools?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  studioCards?:
+    | {
+        tag: string;
+        title: string;
+        caption: string;
+        image?: (number | null) | Media;
+        fallbackImage?: string | null;
+        tone?: ('light' | 'green' | 'dark') | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+export interface AboutSelect<T extends boolean = true> {
+  eyebrow?: T;
+  headingAccent?: T;
+  manifesto?: T;
+  bio?: T;
+  locationLabel?: T;
+  availabilityLabel?: T;
+  disciplines?:
+    | T
+    | {
+        title?: T;
+        summary?: T;
+        tools?: T;
+        id?: T;
+      };
+  studioCards?:
+    | T
+    | {
+        tag?: T;
+        title?: T;
+        caption?: T;
+        image?: T;
+        fallbackImage?: T;
+        tone?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+
+export interface Project {
+  id: number;
+  title: string;
+  slug: string;
+  category: 'branding' | 'posters' | 'illustration' | 'motion3d';
+  year: string;
+  order?: number | null;
+  featured?: boolean | null;
+  summary: string;
+  role?: string | null;
+  client?: string | null;
+  coverImage?: (number | null) | Media;
+  fallbackCover?: string | null;
+  tags?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+export interface ProjectsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  category?: T;
+  year?: T;
+  order?: T;
+  featured?: T;
+  summary?: T;
+  role?: T;
+  client?: T;
+  coverImage?: T;
+  fallbackCover?: T;
+  tags?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 
 declare module 'payload' {

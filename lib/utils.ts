@@ -1,0 +1,18 @@
+type ClassValue = string | number | boolean | null | undefined | ClassValue[]
+
+function flattenClasses(inputs: ClassValue[]): string[] {
+  const out: string[] = []
+  for (const item of inputs) {
+    if (!item) continue
+    if (typeof item === 'string' || typeof item === 'number') {
+      out.push(String(item))
+    } else if (Array.isArray(item)) {
+      out.push(...flattenClasses(item))
+    }
+  }
+  return out
+}
+
+export function cn(...inputs: ClassValue[]): string {
+  return flattenClasses(inputs).join(' ')
+}

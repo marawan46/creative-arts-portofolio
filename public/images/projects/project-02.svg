@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1080" fill="none">
+  <rect width="960" height="1080" fill="#F1F4F1"/>
+  <g stroke="#0F1110" stroke-opacity="0.08" stroke-width="1.5">
+    <line x1="120" y1="0" x2="120" y2="1080"/>
+    <line x1="480" y1="0" x2="480" y2="1080"/>
+    <line x1="840" y1="0" x2="840" y2="1080"/>
+    <line x1="0" y1="220" x2="960" y2="220"/>
+    <line x1="0" y1="860" x2="960" y2="860"/>
+  </g>
+  <path d="M140 820 C140 420 820 420 820 820 Z" fill="#169C4B"/>
+  <circle cx="480" cy="410" r="170" fill="#0F1110"/>
+  <circle cx="480" cy="410" r="95" fill="#F1F4F1"/>
+  <circle cx="515" cy="390" r="36" fill="#169C4B"/>
+  <text x="120" y="170" fill="#0F1110" font-family="system-ui, sans-serif" font-size="96" font-weight="800" letter-spacing="-4">CAIRO</text>
+  <text x="480" y="170" fill="#169C4B" font-family="system-ui, sans-serif" font-size="96" font-weight="800" letter-spacing="-4">NOISE</text>
+  <text x="120" y="965" fill="#0F1110" font-family="monospace" font-size="22" letter-spacing="4">EXHIBITION POSTER SERIES · 01—08</text>
+</svg>

@@ -3,13 +3,18 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Media } from '@/payload-types'
 import {
+  DEFAULT_ABOUT,
   DEFAULT_HERO,
   DEFAULT_ICONS,
   DEFAULT_NAVIGATION,
+  DEFAULT_PROJECTS,
+  type AboutContent,
+  type AboutStudioCard,
   type FloatingIconItem,
   type HeroContent,
   type Locale,
   type NavigationContent,
+  type ProjectItem,
 } from './hero-defaults'
 
 function extractMediaUrl(media: unknown, fallback: string): string {
@@ -23,19 +28,23 @@ function extractMediaUrl(media: unknown, fallback: string): string {
 export async function getPortfolioHeroData(locale: Locale): Promise<{
   hero: HeroContent
   navigation: NavigationContent
+  about: AboutContent
+  projects: ProjectItem[]
 }> {
   'use cache'
-  cacheTag('hero', 'navigation')
+  cacheTag('hero', 'navigation', 'about', 'projects')
   cacheLife('minutes')
 
   const fallbackHero = DEFAULT_HERO[locale]
   const fallbackNav = DEFAULT_NAVIGATION[locale]
+  const fallbackAbout = DEFAULT_ABOUT[locale]
+  const fallbackProjects = DEFAULT_PROJECTS[locale]
 
   try {
     const payloadConfig = await config
     const payload = await getPayload({ config: payloadConfig })
 
-    const [heroDoc, navDoc] = await Promise.all([
+    const [heroDoc, navDoc, aboutDoc, projectsResult] = await Promise.all([
       payload.findGlobal({
         slug: 'hero',
         locale,
@@ -45,6 +54,18 @@ export async function getPortfolioHeroData(locale: Locale): Promise<{
         slug: 'navigation',
         locale,
         depth: 0,
+      }),
+      payload.findGlobal({
+        slug: 'about',
+        locale,
+        depth: 1,
+      }),
+      payload.find({
+        collection: 'projects',
+        locale,
+        depth: 1,
+        sort: 'order',
+        limit: 24,
       }),
     ])
 
@@ -96,9 +117,79 @@ export async function getPortfolioHeroData(locale: Locale): Promise<{
       ctaHref: navDoc?.ctaHref || fallbackNav.ctaHref,
     }
 
-    return { hero, navigation }
+    const rawDisciplines = Array.isArray(aboutDoc?.disciplines) ? aboutDoc.disciplines : []
+    const rawCards = Array.isArray(aboutDoc?.studioCards) ? aboutDoc.studioCards : []
+
+    const studioCards: AboutStudioCard[] =
+      rawCards.length > 0
+        ? rawCards.map((card, idx) => {
+            const def = fallbackAbout.studioCards[idx] ?? fallbackAbout.studioCards[0]
+            const fallbackPath =
+              typeof card.fallbackImage === 'string' && card.fallbackImage.trim().length > 0
+                ? card.fallbackImage.trim()
+                : def.imageUrl
+            return {
+              tag: card.tag || def.tag,
+              title: card.title || def.title,
+              caption: card.caption || def.caption,
+              imageUrl: extractMediaUrl(card.image, fallbackPath),
+              tone: card.tone || def.tone,
+            }
+          })
+        : fallbackAbout.studioCards
+
+    const about: AboutContent = {
+      eyebrow: aboutDoc?.eyebrow || fallbackAbout.eyebrow,
+      headingAccent: aboutDoc?.headingAccent || fallbackAbout.headingAccent,
+      manifesto: aboutDoc?.manifesto || fallbackAbout.manifesto,
+      bio: aboutDoc?.bio || fallbackAbout.bio,
+      locationLabel: aboutDoc?.locationLabel || fallbackAbout.locationLabel,
+      availabilityLabel: aboutDoc?.availabilityLabel || fallbackAbout.availabilityLabel,
+      disciplines:
+        rawDisciplines.length > 0
+          ? rawDisciplines.map((d) => ({
+              title: d.title || '',
+              summary: d.summary || '',
+              tools: d.tools || '',
+            }))
+          : fallbackAbout.disciplines,
+      studioCards,
+    }
+
+    const projectDocs = Array.isArray(projectsResult?.docs) ? projectsResult.docs : []
+    const projects: ProjectItem[] =
+      projectDocs.length > 0
+        ? projectDocs.map((doc, idx) => {
+            const def = fallbackProjects[idx] ?? fallbackProjects[0]
+            const fallbackCover =
+              typeof doc.fallbackCover === 'string' && doc.fallbackCover.trim().length > 0
+                ? doc.fallbackCover.trim()
+                : def.coverUrl
+            const rawTags = Array.isArray(doc.tags) ? doc.tags : []
+            return {
+              id: String(doc.id),
+              slug: doc.slug,
+              title: doc.title || def.title,
+              category: doc.category || def.category,
+              year: doc.year || def.year,
+              featured: Boolean(doc.featured),
+              summary: doc.summary || def.summary,
+              role: doc.role || def.role,
+              client: doc.client || def.client,
+              coverUrl: extractMediaUrl(doc.coverImage, fallbackCover),
+              tags: rawTags.length > 0 ? rawTags.map((t) => t.label).filter(Boolean) : def.tags,
+            }
+          })
+        : fallbackProjects
+
+    return { hero, navigation, about, projects }
   } catch (err) {
-    console.warn('Payload Hero/Navigation fetch failed, using defaults:', err)
-    return { hero: fallbackHero, navigation: fallbackNav }
+    console.warn('Payload fetch failed, using defaults:', err)
+    return {
+      hero: fallbackHero,
+      navigation: fallbackNav,
+      about: fallbackAbout,
+      projects: fallbackProjects,
+    }
   }
 }
