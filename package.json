@@ -12,6 +12,7 @@
     "@payloadcms/db-sqlite": "^3.95.0",
     "@payloadcms/next": "^3.95.0",
     "@payloadcms/richtext-lexical": "^3.95.0",
+    "@payloadcms/storage-vercel-blob": "^3.95.0",
     "@types/three": "^0.187.0",
     "graphql": "^16.15.0",
     "gsap": "^3.15.1",
