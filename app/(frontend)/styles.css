@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-display: var(--font-display), 'Outfit', system-ui, sans-serif;
+  --font-script: var(--font-script), 'Caveat', cursive;
+  --font-sans: var(--font-sans), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: var(--font-mono), 'Space Mono', ui-monospace, monospace;
+  --font-arabic-sans: var(--font-arabic-sans), 'Cairo', system-ui, sans-serif;
+  --font-arabic-script: var(--font-arabic-script), 'Aref Ruqaa', serif;
+
+  /* Monochrome + Signature Studio Green Primary (#169C4B) */
+  --color-primary: #169c4b;
+  --color-primary-dark: #117a3b;
+  --color-canvas: #f5f7f5;
+  --color-surface: #ffffff;
+  --color-ink: #0f1110;
+  --color-ink-secondary: #444946;
+  --color-ink-muted: #707672;
+}
+
+:root {
+  --primary: #169c4b;
+  --primary-dark: #117a3b;
+  --surface-canvas: #f5f7f5;
+  --ink-primary: #0f1110;
+  --ink-secondary: #444946;
+  --ink-muted: #707672;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+html[dir='rtl'] body {
+  font-family: var(--font-arabic-sans);
+}
+
+/* Vertical-only cut mask container for GSAP line reveals (never clips horizontal italic/Arabic overhang) */
+.cut-mask {
+  clip-path: inset(0 -56px 0 -56px);
+  display: block;
+}
+
+/* GPU-composited Gemini-style luminous moving gradient keyframes (0% main-thread CPU) */
+@keyframes geminiDriftA {
+  0% {
+    transform: translate3d(-6%, -4%, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(10%, 6%, 0) scale(1.12) rotate(12deg);
+  }
+  66% {
+    transform: translate3d(-4%, 10%, 0) scale(0.96) rotate(-8deg);
+  }
+  100% {
+    transform: translate3d(-6%, -4%, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes geminiDriftB {
+  0% {
+    transform: translate3d(6%, 5%, 0) scale(1.04) rotate(0deg);
+  }
+  35% {
+    transform: translate3d(-12%, -6%, 0) scale(0.94) rotate(-14deg);
+  }
+  70% {
+    transform: translate3d(8%, -10%, 0) scale(1.14) rotate(10deg);
+  }
+  100% {
+    transform: translate3d(6%, 5%, 0) scale(1.04) rotate(0deg);
+  }
+}
+
+@keyframes geminiDriftC {
+  0% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-14%, 8%, 0) scale(1.16);
+  }
+  100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+}
+
+@keyframes geminiSheen {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.gemini-orb-a {
+  animation: geminiDriftA 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.gemini-orb-b {
+  animation: geminiDriftB 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.gemini-orb-c {
+  animation: geminiDriftC 15s ease-in-out infinite;
+  will-change: transform;
+}
+
+.gemini-mesh-base {
+  background-size: 220% 220%;
+  animation: geminiSheen 16s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .gemini-orb-a,
+  .gemini-orb-b,
+  .gemini-orb-c,
+  .gemini-mesh-base {
+    animation: none;
+  }
+}
