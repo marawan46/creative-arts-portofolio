@@ -152,5 +152,118 @@ export const Projects: CollectionConfig = {
         },
       ],
     },
+    {
+      name: 'tools',
+      type: 'array',
+      maxRows: 8,
+      label: { en: 'Tools Used', ar: 'الأدوات المستخدمة' },
+      fields: [
+        {
+          name: 'name',
+          type: 'text',
+          required: true,
+          label: { en: 'Tool Name', ar: 'اسم الأداة' },
+        },
+      ],
+    },
+    {
+      name: 'processSteps',
+      type: 'array',
+      label: { en: 'Process Steps', ar: 'خطوات العمل' },
+      admin: {
+        description: {
+          en: 'Step-by-step case study slides — each step has a title, description, and an image or video.',
+          ar: 'خطوات تنفيذ المشروع — كل خطوة تحتوي على عنوان ووصف وصورة أو فيديو.',
+        },
+      },
+      fields: [
+        {
+          name: 'title',
+          type: 'text',
+          localized: true,
+          required: true,
+          label: { en: 'Step Title', ar: 'عنوان الخطوة' },
+        },
+        {
+          name: 'description',
+          type: 'textarea',
+          localized: true,
+          label: { en: 'Step Description', ar: 'وصف الخطوة' },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'media',
+              type: 'upload',
+              relationTo: 'media',
+              label: { en: 'Step Image or Video Upload', ar: 'رفع صورة أو فيديو للخطوة' },
+            },
+            {
+              name: 'mediaUrl',
+              type: 'text',
+              label: { en: 'Fallback / External Media URL', ar: 'رابط بديل للصورة أو الفيديو' },
+            },
+            {
+              name: 'mediaType',
+              type: 'select',
+              defaultValue: 'auto',
+              label: { en: 'Media Type', ar: 'نوع الوسائط' },
+              options: [
+                { label: { en: 'Auto Detect', ar: 'تلقائي' }, value: 'auto' },
+                { label: { en: 'Image', ar: 'صورة' }, value: 'image' },
+                { label: { en: 'Video', ar: 'فيديو' }, value: 'video' },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'gallery',
+      type: 'array',
+      label: { en: 'Additional Images & Videos', ar: 'صور وفيديوهات إضافية' },
+      fields: [
+        {
+          name: 'title',
+          type: 'text',
+          localized: true,
+          label: { en: 'Title (optional)', ar: 'العنوان (اختياري)' },
+        },
+        {
+          name: 'caption',
+          type: 'text',
+          localized: true,
+          label: { en: 'Caption (optional)', ar: 'تعليق قصير (اختياري)' },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'media',
+              type: 'upload',
+              relationTo: 'media',
+              label: { en: 'Image or Video Upload', ar: 'رفع صورة أو فيديو' },
+            },
+            {
+              name: 'mediaUrl',
+              type: 'text',
+              label: { en: 'Fallback / External Media URL', ar: 'رابط بديل للصورة أو الفيديو' },
+            },
+            {
+              name: 'mediaType',
+              type: 'select',
+              defaultValue: 'auto',
+              label: { en: 'Media Type', ar: 'نوع الوسائط' },
+              options: [
+                { label: { en: 'Auto Detect', ar: 'تلقائي' }, value: 'auto' },
+                { label: { en: 'Image', ar: 'صورة' }, value: 'image' },
+                { label: { en: 'Video', ar: 'فيديو' }, value: 'video' },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   ],
 }

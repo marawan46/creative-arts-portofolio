@@ -254,7 +254,7 @@ export default buildConfig({
       // Seed default EN & AR Projects if collection is empty
       const existingProjects = await payload.find({
         collection: 'projects',
-        limit: 1,
+        limit: 24,
       })
       if (existingProjects.totalDocs === 0) {
         for (let i = 0; i < DEFAULT_PROJECTS.en.length; i++) {
@@ -276,11 +276,27 @@ export default buildConfig({
               client: enProj.client,
               fallbackCover: enProj.coverUrl,
               tags: enProj.tags.map((t) => ({ label: t })),
+              tools: enProj.tools.map((name) => ({ name })),
+              processSteps: enProj.processSteps.map((step) => ({
+                title: step.title,
+                description: step.description,
+                mediaUrl: step.mediaUrl,
+                mediaType: step.mediaKind,
+              })),
+              gallery: enProj.gallery.map((g) => ({
+                title: g.title,
+                caption: g.caption,
+                mediaUrl: g.mediaUrl,
+                mediaType: g.mediaKind,
+              })),
             },
           })
 
           if (arProj) {
             const existingTags = Array.isArray(created.tags) ? created.tags : []
+            const existingSteps = Array.isArray(created.processSteps) ? created.processSteps : []
+            const existingGallery = Array.isArray(created.gallery) ? created.gallery : []
+
             await payload.update({
               collection: 'projects',
               id: created.id,
@@ -293,6 +309,68 @@ export default buildConfig({
                 tags: arProj.tags.map((t, tIdx) => ({
                   id: existingTags[tIdx]?.id ?? undefined,
                   label: t,
+                })),
+                processSteps: arProj.processSteps.map((step, sIdx) => ({
+                  id: existingSteps[sIdx]?.id ?? undefined,
+                  title: step.title,
+                  description: step.description,
+                  mediaUrl: step.mediaUrl,
+                  mediaType: step.mediaKind,
+                })),
+                gallery: arProj.gallery.map((g, gIdx) => ({
+                  id: existingGallery[gIdx]?.id ?? undefined,
+                  title: g.title,
+                  caption: g.caption,
+                  mediaUrl: g.mediaUrl,
+                  mediaType: g.mediaKind,
+                })),
+              },
+            })
+          }
+        }
+      } else {
+        // Backfill tools & processSteps on existing default projects if not yet populated
+        for (const doc of existingProjects.docs) {
+          const hasSteps = Array.isArray(doc.processSteps) && doc.processSteps.length > 0
+          const hasTools = Array.isArray(doc.tools) && doc.tools.length > 0
+          if (hasSteps && hasTools) continue
+
+          const enDef = DEFAULT_PROJECTS.en.find((p) => p.slug === doc.slug)
+          const arDef = DEFAULT_PROJECTS.ar.find((p) => p.slug === doc.slug)
+          if (!enDef) continue
+
+          const updated = await payload.update({
+            collection: 'projects',
+            id: doc.id,
+            locale: 'en',
+            data: {
+              ...(hasTools ? {} : { tools: enDef.tools.map((name) => ({ name })) }),
+              ...(hasSteps
+                ? {}
+                : {
+                    processSteps: enDef.processSteps.map((step) => ({
+                      title: step.title,
+                      description: step.description,
+                      mediaUrl: step.mediaUrl,
+                      mediaType: step.mediaKind,
+                    })),
+                  }),
+            },
+          })
+
+          if (!hasSteps && arDef) {
+            const stepRows = Array.isArray(updated.processSteps) ? updated.processSteps : []
+            await payload.update({
+              collection: 'projects',
+              id: doc.id,
+              locale: 'ar',
+              data: {
+                processSteps: arDef.processSteps.map((step, sIdx) => ({
+                  id: stepRows[sIdx]?.id ?? undefined,
+                  title: step.title,
+                  description: step.description,
+                  mediaUrl: step.mediaUrl,
+                  mediaType: step.mediaKind,
                 })),
               },
             })

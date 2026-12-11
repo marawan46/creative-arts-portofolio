@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import type { Media } from '@/payload-types'
+import type { Media, Project } from '@/payload-types'
 import {
   DEFAULT_ABOUT,
   DEFAULT_HERO,
@@ -14,8 +14,13 @@ import {
   type HeroContent,
   type Locale,
   type NavigationContent,
+  type ProjectGalleryItem,
   type ProjectItem,
+  type ProjectMediaKind,
+  type ProjectProcessStep,
 } from './hero-defaults'
+
+const VIDEO_URL_PATTERN = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i
 
 function extractMediaUrl(media: unknown, fallback: string): string {
   if (media && typeof media === 'object' && 'url' in media) {
@@ -23,6 +28,101 @@ function extractMediaUrl(media: unknown, fallback: string): string {
     if (typeof url === 'string' && url.length > 0) return url
   }
   return fallback
+}
+
+function detectMediaKind(
+  media: unknown,
+  resolvedUrl: string,
+  explicitType?: 'auto' | 'image' | 'video' | null,
+): ProjectMediaKind {
+  if (explicitType === 'video') return 'video'
+  if (explicitType === 'image') return 'image'
+
+  if (media && typeof media === 'object' && 'mimeType' in media) {
+    const mime = (media as Media).mimeType
+    if (typeof mime === 'string' && mime.toLowerCase().startsWith('video/')) {
+      return 'video'
+    }
+  }
+
+  if (VIDEO_URL_PATTERN.test(resolvedUrl)) {
+    return 'video'
+  }
+
+  return 'image'
+}
+
+function mapPayloadProject(doc: Project, fallbackList: ProjectItem[], idx: number): ProjectItem {
+  const def =
+    fallbackList.find((item) => item.slug === doc.slug) ??
+    fallbackList[idx] ??
+    fallbackList[0]
+
+  const fallbackCover =
+    typeof doc.fallbackCover === 'string' && doc.fallbackCover.trim().length > 0
+      ? doc.fallbackCover.trim()
+      : def.coverUrl
+
+  const rawTags = Array.isArray(doc.tags) ? doc.tags : []
+  const rawTools = Array.isArray(doc.tools) ? doc.tools : []
+  const rawSteps = Array.isArray(doc.processSteps) ? doc.processSteps : []
+  const rawGallery = Array.isArray(doc.gallery) ? doc.gallery : []
+
+  const processSteps: ProjectProcessStep[] =
+    rawSteps.length > 0
+      ? rawSteps.map((step, sIdx) => {
+          const stepDef = def.processSteps[sIdx]
+          const fallbackUrl =
+            typeof step.mediaUrl === 'string' && step.mediaUrl.trim().length > 0
+              ? step.mediaUrl.trim()
+              : stepDef?.mediaUrl || fallbackCover
+          const resolvedUrl = extractMediaUrl(step.media, fallbackUrl)
+
+          return {
+            title: step.title || stepDef?.title || `Step ${sIdx + 1}`,
+            description: step.description || stepDef?.description || '',
+            mediaUrl: resolvedUrl,
+            mediaKind: detectMediaKind(step.media, resolvedUrl, step.mediaType),
+          }
+        })
+      : def.processSteps
+
+  const gallery: ProjectGalleryItem[] =
+    rawGallery.length > 0
+      ? rawGallery.reduce<ProjectGalleryItem[]>((acc, item, gIdx) => {
+          const gDef = def.gallery[gIdx]
+          const fallbackUrl =
+            typeof item.mediaUrl === 'string' && item.mediaUrl.trim().length > 0
+              ? item.mediaUrl.trim()
+              : gDef?.mediaUrl || ''
+          const resolvedUrl = extractMediaUrl(item.media, fallbackUrl)
+          if (!resolvedUrl) return acc
+          acc.push({
+            title: item.title || gDef?.title || undefined,
+            caption: item.caption || gDef?.caption || undefined,
+            mediaUrl: resolvedUrl,
+            mediaKind: detectMediaKind(item.media, resolvedUrl, item.mediaType),
+          })
+          return acc
+        }, [])
+      : def.gallery
+
+  return {
+    id: String(doc.id),
+    slug: doc.slug,
+    title: doc.title || def.title,
+    category: doc.category || def.category,
+    year: doc.year || def.year,
+    featured: Boolean(doc.featured),
+    summary: doc.summary || def.summary,
+    role: doc.role || def.role,
+    client: doc.client || def.client,
+    coverUrl: extractMediaUrl(doc.coverImage, fallbackCover),
+    tags: rawTags.length > 0 ? rawTags.map((t) => t.label).filter(Boolean) : def.tags,
+    tools: rawTools.length > 0 ? rawTools.map((t) => t.name).filter(Boolean) : def.tools,
+    processSteps,
+    gallery,
+  }
 }
 
 export async function getPortfolioHeroData(locale: Locale): Promise<{
@@ -159,27 +259,7 @@ export async function getPortfolioHeroData(locale: Locale): Promise<{
     const projectDocs = Array.isArray(projectsResult?.docs) ? projectsResult.docs : []
     const projects: ProjectItem[] =
       projectDocs.length > 0
-        ? projectDocs.map((doc, idx) => {
-            const def = fallbackProjects[idx] ?? fallbackProjects[0]
-            const fallbackCover =
-              typeof doc.fallbackCover === 'string' && doc.fallbackCover.trim().length > 0
-                ? doc.fallbackCover.trim()
-                : def.coverUrl
-            const rawTags = Array.isArray(doc.tags) ? doc.tags : []
-            return {
-              id: String(doc.id),
-              slug: doc.slug,
-              title: doc.title || def.title,
-              category: doc.category || def.category,
-              year: doc.year || def.year,
-              featured: Boolean(doc.featured),
-              summary: doc.summary || def.summary,
-              role: doc.role || def.role,
-              client: doc.client || def.client,
-              coverUrl: extractMediaUrl(doc.coverImage, fallbackCover),
-              tags: rawTags.length > 0 ? rawTags.map((t) => t.label).filter(Boolean) : def.tags,
-            }
-          })
+        ? projectDocs.map((doc, idx) => mapPayloadProject(doc, fallbackProjects, idx))
         : fallbackProjects
 
     return { hero, navigation, about, projects }
@@ -192,4 +272,44 @@ export async function getPortfolioHeroData(locale: Locale): Promise<{
       projects: fallbackProjects,
     }
   }
+}
+
+export async function getProjectDetailData(
+  locale: Locale,
+  slug: string,
+): Promise<{
+  project: ProjectItem | null
+  nextProject: ProjectItem | null
+  prevProject: ProjectItem | null
+  navigation: NavigationContent
+}> {
+  'use cache'
+  cacheTag('projects', 'navigation')
+  cacheLife('minutes')
+
+  const { projects, navigation } = await getPortfolioHeroData(locale)
+  const currentIndex = projects.findIndex((item) => item.slug === slug)
+
+  if (currentIndex === -1) {
+    return { project: null, nextProject: null, prevProject: null, navigation }
+  }
+
+  const project = projects[currentIndex]
+  const nextProject =
+    projects.length > 1 ? projects[(currentIndex + 1) % projects.length] : null
+  const prevProject =
+    projects.length > 1
+      ? projects[(currentIndex - 1 + projects.length) % projects.length]
+      : null
+
+  return { project, nextProject, prevProject, navigation }
+}
+
+export async function getAllProjectSlugs(): Promise<string[]> {
+  'use cache'
+  cacheTag('projects')
+  cacheLife('minutes')
+
+  const { projects } = await getPortfolioHeroData('en')
+  return projects.map((p) => p.slug)
 }

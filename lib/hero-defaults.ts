@@ -52,6 +52,22 @@ export interface AboutContent {
 
 export type ProjectCategory = 'branding' | 'posters' | 'illustration' | 'motion3d'
 
+export type ProjectMediaKind = 'image' | 'video'
+
+export interface ProjectProcessStep {
+  title: string
+  description: string
+  mediaUrl: string
+  mediaKind: ProjectMediaKind
+}
+
+export interface ProjectGalleryItem {
+  title?: string
+  caption?: string
+  mediaUrl: string
+  mediaKind: ProjectMediaKind
+}
+
 export interface ProjectItem {
   id: string
   slug: string
@@ -64,6 +80,9 @@ export interface ProjectItem {
   client: string
   coverUrl: string
   tags: string[]
+  tools: string[]
+  processSteps: ProjectProcessStep[]
+  gallery: ProjectGalleryItem[]
 }
 
 export interface HeroContent {
@@ -312,6 +331,44 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       client: 'Nawa Art Space',
       coverUrl: '/images/projects/project-01.svg',
       tags: ['Identity', 'Typography', 'Print'],
+      tools: ['Illustrator', 'InDesign', 'After Effects', 'Figma'],
+      processSteps: [
+        {
+          title: 'Sketching the Grid',
+          description:
+            'Explored modular letter proportions on paper, testing how bold geometric ink strokes lock together like exhibition architecture.',
+          mediaUrl: '/images/projects/project-02.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Type & Contrast System',
+          description:
+            'Paired razor-sharp monochrome grotesques with a single vivid studio green accent to give posters instant wall presence.',
+          mediaUrl: '/images/projects/project-06.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Print & Exhibition Rollout',
+          description:
+            'Extended the identity into street posters, catalog covers, signage, and kinetic motion titles for the opening night.',
+          mediaUrl: '/images/projects/project-05.svg',
+          mediaKind: 'image',
+        },
+      ],
+      gallery: [
+        {
+          title: 'Poster Application',
+          caption: 'Large-format exhibition announcement print',
+          mediaUrl: '/images/projects/project-01.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Identity Grid',
+          caption: 'Modular composition system across print & digital',
+          mediaUrl: '/images/projects/project-06.svg',
+          mediaKind: 'image',
+        },
+      ],
     },
     {
       id: 'cairo-noise-posters',
@@ -326,6 +383,38 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       client: 'Independent Exhibition',
       coverUrl: '/images/projects/project-02.svg',
       tags: ['Silkscreen', 'Editorial', 'Grid'],
+      tools: ['Illustrator', 'Photoshop', 'Silkscreen Print'],
+      processSteps: [
+        {
+          title: 'Rhythm & Sound Studies',
+          description:
+            'Translated live percussive beats into repeating line weights and tight Swiss typographic columns.',
+          mediaUrl: '/images/projects/project-01.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Halftone & Ink Layers',
+          description:
+            'Separated artwork into two high-contrast ink plates—matte carbon black and overprinted studio green.',
+          mediaUrl: '/images/projects/project-03.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Final Silkscreen Edition',
+          description:
+            'Pulled a numbered edition of 50 heavyweight cotton prints capturing natural grain and crisp overprint edges.',
+          mediaUrl: '/images/projects/project-05.svg',
+          mediaKind: 'image',
+        },
+      ],
+      gallery: [
+        {
+          title: 'Main Poster Plate',
+          caption: 'Two-color screenprint composition',
+          mediaUrl: '/images/projects/project-02.svg',
+          mediaKind: 'image',
+        },
+      ],
     },
     {
       id: 'ink-and-form',
@@ -340,6 +429,38 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       client: 'Fine Arts Thesis',
       coverUrl: '/images/projects/project-03.svg',
       tags: ['Illustration', 'Brushwork', 'Zine'],
+      tools: ['India Ink', 'Procreate', 'Photoshop'],
+      processSteps: [
+        {
+          title: 'Analog Brush Experiments',
+          description:
+            'Started off-screen with wide flat brushes and raw India ink on cold-pressed paper to capture uncontrolled organic energy.',
+          mediaUrl: '/images/projects/project-05.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Digital Cutout Composition',
+          description:
+            'Scanned high-resolution strokes and sliced them against clean geometric planes to create visual tension.',
+          mediaUrl: '/images/projects/project-01.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Exhibition Plates',
+          description:
+            'Compiled the final twelve illustrations into a limited-edition visual zine and framed gallery sequence.',
+          mediaUrl: '/images/projects/project-04.svg',
+          mediaKind: 'image',
+        },
+      ],
+      gallery: [
+        {
+          title: 'Mixed-Media Plate 01',
+          caption: 'Brushed ink meets vector geometry',
+          mediaUrl: '/images/projects/project-03.svg',
+          mediaKind: 'image',
+        },
+      ],
     },
     {
       id: 'orbital-play-3d',
@@ -354,6 +475,38 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       client: 'Personal Playground',
       coverUrl: '/images/projects/project-04.svg',
       tags: ['Blender', '3D Art', 'Motion'],
+      tools: ['Blender', 'After Effects', 'Photoshop'],
+      processSteps: [
+        {
+          title: 'Clay Sculpt & Blocking',
+          description:
+            'Built simple balanced primitives in Blender, focusing purely on silhouette, negative space, and orbital tension.',
+          mediaUrl: '/images/projects/project-06.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Material & Studio Lighting',
+          description:
+            'Dialed in soft matte ceramic shaders paired with translucent emerald glass and crisp studio rim lights.',
+          mediaUrl: '/images/projects/project-02.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Kinetic Loops & Stills',
+          description:
+            'Animated seamless 6-second loops and rendered print-ready hero stills for exhibition projection.',
+          mediaUrl: '/images/projects/project-01.svg',
+          mediaKind: 'image',
+        },
+      ],
+      gallery: [
+        {
+          title: 'Hero Sculptural Render',
+          caption: 'Studio lighting and orbital composition',
+          mediaUrl: '/images/projects/project-04.svg',
+          mediaKind: 'image',
+        },
+      ],
     },
     {
       id: 'zine-issue-04',
@@ -368,6 +521,38 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       client: 'Student Press',
       coverUrl: '/images/projects/project-05.svg',
       tags: ['Editorial', 'Risograph', 'Book'],
+      tools: ['InDesign', 'Photoshop', 'Risograph Print'],
+      processSteps: [
+        {
+          title: 'Editorial Pacing & Flatplan',
+          description:
+            'Mapped all 48 pages by hand to balance quiet negative-space spreads against dense, energetic visual collages.',
+          mediaUrl: '/images/projects/project-01.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Risograph Color Separation',
+          description:
+            'Prepared custom duotone channels using soy-based green and black drums on uncoated recycled stock.',
+          mediaUrl: '/images/projects/project-03.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Binding & Final Issue',
+          description:
+            'Hand-stitched the launch run with exposed thread spines and fold-out centerfold posters.',
+          mediaUrl: '/images/projects/project-06.svg',
+          mediaKind: 'image',
+        },
+      ],
+      gallery: [
+        {
+          title: 'Cover & Spread Preview',
+          caption: 'Uncoated tactile print edition',
+          mediaUrl: '/images/projects/project-05.svg',
+          mediaKind: 'image',
+        },
+      ],
     },
     {
       id: 'verve-mono-brand',
@@ -382,6 +567,38 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       client: 'Verve Books',
       coverUrl: '/images/projects/project-06.svg',
       tags: ['Branding', 'Packaging', 'Signage'],
+      tools: ['Illustrator', 'Figma', 'Photoshop', 'Blender'],
+      processSteps: [
+        {
+          title: 'Wordmark & Monogram',
+          description:
+            'Crafted a clean geometric wordmark designed to stamp effortlessly onto paper bags, bookmarks, and coffee cups.',
+          mediaUrl: '/images/projects/project-01.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Packaging & Print Tactility',
+          description:
+            'Built a monochrome packaging kit where every touchpoint relies on sharp typography and a single emerald seal.',
+          mediaUrl: '/images/projects/project-05.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'Wayfinding & Launch',
+          description:
+            'Applied the visual language to storefront signage, reading room posters, and launch collateral.',
+          mediaUrl: '/images/projects/project-02.svg',
+          mediaKind: 'image',
+        },
+      ],
+      gallery: [
+        {
+          title: 'Identity Showcase',
+          caption: 'Monochrome packaging & spatial system',
+          mediaUrl: '/images/projects/project-06.svg',
+          mediaKind: 'image',
+        },
+      ],
     },
   ],
   ar: [
@@ -398,6 +615,44 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       client: 'مساحة نوى الفنية',
       coverUrl: '/images/projects/project-01.svg',
       tags: ['هوية بصرية', 'تايبوغرافي', 'مطبوعات'],
+      tools: ['Illustrator', 'InDesign', 'After Effects', 'Figma'],
+      processSteps: [
+        {
+          title: 'اسكتشات الشبكة البصرية',
+          description:
+            'بدأت التجربة على الورق باستكشاف نسب الحروف الهندسية وكيف تترابط معاً كعمارة بصرية للمعارض.',
+          mediaUrl: '/images/projects/project-02.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'نظام الخطوط والتباين',
+          description:
+            'مزجت خطوطاً أحادية اللون حادة مع لمسة أخضر ستوديو واحدة لمنح البوسترات حضوراً فورياً.',
+          mediaUrl: '/images/projects/project-06.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'تطبيقات الطباعة والمعرض',
+          description:
+            'تم توسيع الهوية لتشمل بوسترات الشارع وأغلفة الكتالوج واللافتات ومقدمات الموشن لليلة الافتتاح.',
+          mediaUrl: '/images/projects/project-05.svg',
+          mediaKind: 'image',
+        },
+      ],
+      gallery: [
+        {
+          title: 'بوستر المعرض الرئيسي',
+          caption: 'تصميم طباعة كبير الحجم للإعلان عن المعرض',
+          mediaUrl: '/images/projects/project-01.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'شبكة الهوية',
+          caption: 'نظام تكوين مرن للطباعة والوسائط الرقمية',
+          mediaUrl: '/images/projects/project-06.svg',
+          mediaKind: 'image',
+        },
+      ],
     },
     {
       id: 'cairo-noise-posters',
@@ -412,6 +667,38 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       client: 'معرض فني مستقل',
       coverUrl: '/images/projects/project-02.svg',
       tags: ['بوسترات', 'طباعة', 'شبكات'],
+      tools: ['Illustrator', 'Photoshop', 'طباعة سلك سكرين'],
+      processSteps: [
+        {
+          title: 'دراسة الإيقاع البصري',
+          description:
+            'ترجمت إيقاعات الموسيقى الحية إلى سماكات خطوط متكررة وأعمدة تايبوغرافي محكمة.',
+          mediaUrl: '/images/projects/project-01.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'فصل طبقات الحبر',
+          description:
+            'تم فصل التصميم إلى طبقتين عاليتي التباين: أسود فحمي مطفي وأخضر ستوديو متداخل.',
+          mediaUrl: '/images/projects/project-03.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'الإصدار المطبوع النهائي',
+          description:
+            'طباعة إصدار محدود ومرقم من 50 نسخة على ورق قطني فاخر لإبراز ملمس الحبر الطبيعي.',
+          mediaUrl: '/images/projects/project-05.svg',
+          mediaKind: 'image',
+        },
+      ],
+      gallery: [
+        {
+          title: 'البوستر الرئيسي',
+          caption: 'تكوين طباعة سلك سكرين بلونين',
+          mediaUrl: '/images/projects/project-02.svg',
+          mediaKind: 'image',
+        },
+      ],
     },
     {
       id: 'ink-and-form',
@@ -426,6 +713,38 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       client: 'مشروع كلية الفنون',
       coverUrl: '/images/projects/project-03.svg',
       tags: ['رسم', 'فرشاة وحبر', 'فنون'],
+      tools: ['حبر يدوي', 'Procreate', 'Photoshop'],
+      processSteps: [
+        {
+          title: 'تجارب الفرشاة والحبر',
+          description:
+            'بدأت العمل خارج الشاشة بفرشاة عريضة وحبر أسود على ورق خشن لالتقاط طاقة تلقائية حقيقية.',
+          mediaUrl: '/images/projects/project-05.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'التكوين والقص الرقمي',
+          description:
+            'قمت بمسح الضربات اليدوية بدقة عالية ودمجها مع مساحات هندسية حادة لصناعة تباين بصري قوي.',
+          mediaUrl: '/images/projects/project-01.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'لوحات العرض النهائية',
+          description:
+            'تجميع اللوحات الاثنتي عشرة النهائية في كتيب فني محدود وسلسلة لوحات جاهزة للمعرض.',
+          mediaUrl: '/images/projects/project-04.svg',
+          mediaKind: 'image',
+        },
+      ],
+      gallery: [
+        {
+          title: 'لوحة الوسائط المختلطة 01',
+          caption: 'تلاقي ضربات الحبر مع الهندسة الرقمية',
+          mediaUrl: '/images/projects/project-03.svg',
+          mediaKind: 'image',
+        },
+      ],
     },
     {
       id: 'orbital-play-3d',
@@ -440,6 +759,38 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       client: 'معمل التجارب الشخصية',
       coverUrl: '/images/projects/project-04.svg',
       tags: ['Blender', 'ثلاثي الأبعاد', 'موشن'],
+      tools: ['Blender', 'After Effects', 'Photoshop'],
+      processSteps: [
+        {
+          title: 'النحت وبناء الكتل',
+          description:
+            'بناء أشكال متوازنة في Blender مع التركيز الكامل على الكتلة والفراغ السلبي والتكوين.',
+          mediaUrl: '/images/projects/project-06.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'الخامات وإضاءة الاستوديو',
+          description:
+            'تطوير خامات سيراميك مطفيّة مع زجاج زمردي شفاف وإضاءة حواف دقيقة تبرز التفاصيل.',
+          mediaUrl: '/images/projects/project-02.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'الحركة واللقطات النهائية',
+          description:
+            'تحريك حلقات مدارية سلسة وإخراج لقطات عالية الدقة جاهزة للعرض والطباعة.',
+          mediaUrl: '/images/projects/project-01.svg',
+          mediaKind: 'image',
+        },
+      ],
+      gallery: [
+        {
+          title: 'اللقطة النحتية الرئيسية',
+          caption: 'إضاءة استوديو وتكوين مداري ثلاثي الأبعاد',
+          mediaUrl: '/images/projects/project-04.svg',
+          mediaKind: 'image',
+        },
+      ],
     },
     {
       id: 'zine-issue-04',
@@ -454,6 +805,38 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       client: 'إصدار طلابي مستقل',
       coverUrl: '/images/projects/project-05.svg',
       tags: ['تحريري', 'طباعة فنية', 'مجلة'],
+      tools: ['InDesign', 'Photoshop', 'طباعة ريسوغراف'],
+      processSteps: [
+        {
+          title: 'تخطيط الصفحات والإيقاع',
+          description:
+            'رسم خريطة الصفحات الـ48 يدوياً للموازنة بين المساحات الهادئة وصفحات الكولاج المليئة بالحركة.',
+          mediaUrl: '/images/projects/project-01.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'فصل ألوان الريسوغراف',
+          description:
+            'تجهيز قنوات لونية ثنائية بالأسود والأخضر على ورق معاد تدويره غير مصقول.',
+          mediaUrl: '/images/projects/project-03.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'التجليد والإصدار النهائي',
+          description:
+            'تجليد يدوي بخيوط ظاهرة مع بوستر مطوي في منتصف العدد لإطلاق الإصدار.',
+          mediaUrl: '/images/projects/project-06.svg',
+          mediaKind: 'image',
+        },
+      ],
+      gallery: [
+        {
+          title: 'الغلاف وصفحات العدد',
+          caption: 'إصدار مطبوع بخامة ورقية طبيعية',
+          mediaUrl: '/images/projects/project-05.svg',
+          mediaKind: 'image',
+        },
+      ],
     },
     {
       id: 'verve-mono-brand',
@@ -468,6 +851,38 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       client: 'مكتبة فيرف',
       coverUrl: '/images/projects/project-06.svg',
       tags: ['علامة تجارية', 'تغليف', 'هوية'],
+      tools: ['Illustrator', 'Figma', 'Photoshop', 'Blender'],
+      processSteps: [
+        {
+          title: 'تصميم الشعار والرمز',
+          description:
+            'ابتكار شعار نصي هندسي نظيف يسهل طباعته وختمه على الأكياس الورقية وفواصل الكتب والأكواب.',
+          mediaUrl: '/images/projects/project-01.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'التغليف والخامات المطبوعة',
+          description:
+            'تطوير حزمة تغليف أحادية اللون تعتمد على التايبوغرافي الدقيق وختم أخضر مميز.',
+          mediaUrl: '/images/projects/project-05.svg',
+          mediaKind: 'image',
+        },
+        {
+          title: 'اللافتات وتجربة المكان',
+          description:
+            'تطبيق النظام البصري على واجهة المكتبة وبوسترات قاعة القراءة ومطبوعات الافتتاح.',
+          mediaUrl: '/images/projects/project-02.svg',
+          mediaKind: 'image',
+        },
+      ],
+      gallery: [
+        {
+          title: 'عرض نظام الهوية',
+          caption: 'تغليف أحادي اللون وتوجيه مكاني',
+          mediaUrl: '/images/projects/project-06.svg',
+          mediaKind: 'image',
+        },
+      ],
     },
   ],
 }

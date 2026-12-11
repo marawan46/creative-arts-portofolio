@@ -503,6 +503,32 @@ export interface Project {
         id?: string | null;
       }[]
     | null;
+  tools?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  processSteps?:
+    | {
+        title: string;
+        description?: string | null;
+        media?: (number | null) | Media;
+        mediaUrl?: string | null;
+        mediaType?: ('auto' | 'image' | 'video') | null;
+        id?: string | null;
+      }[]
+    | null;
+  gallery?:
+    | {
+        title?: string | null;
+        caption?: string | null;
+        media?: (number | null) | Media;
+        mediaUrl?: string | null;
+        mediaType?: ('auto' | 'image' | 'video') | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -522,6 +548,32 @@ export interface ProjectsSelect<T extends boolean = true> {
     | T
     | {
         label?: T;
+        id?: T;
+      };
+  tools?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  processSteps?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        media?: T;
+        mediaUrl?: T;
+        mediaType?: T;
+        id?: T;
+      };
+  gallery?:
+    | T
+    | {
+        title?: T;
+        caption?: T;
+        media?: T;
+        mediaUrl?: T;
+        mediaType?: T;
         id?: T;
       };
   updatedAt?: T;
