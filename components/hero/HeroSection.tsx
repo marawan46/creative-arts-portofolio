@@ -7,6 +7,7 @@ import { GeminiGradientBackground } from './GeminiGradientBackground'
 import { BrushRevealCanvas } from './BrushRevealCanvas'
 import { FloatingStudioIcons } from './FloatingStudioIcons'
 import { CreativeCta } from './CreativeCta'
+import { isStudioReady, STUDIO_READY_EVENT } from '@/components/ui/StudioPreloader'
 import type { HeroContent, Locale, NavigationContent } from '@/lib/hero-defaults'
 
 interface HeroSectionProps {
@@ -19,7 +20,7 @@ export function HeroSection({ locale, hero, navigation }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null)
   const isRtl = locale === 'ar'
 
-  // GSAP Vertical Cut Text Reveal
+  // GSAP Vertical Cut Text Reveal (waits for preloader curtain lift on first visit)
   useEffect(() => {
     const root = heroRef.current
     if (!root) return
@@ -27,42 +28,61 @@ export function HeroSection({ locale, hero, navigation }: HeroSectionProps) {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReduced) return
 
-    const ctx = gsap.context(() => {
-      const cutLines = root.querySelectorAll('[data-cut-line]')
-      const ctaBlock = root.querySelector('[data-cta-reveal]')
+    let ctx: gsap.Context | null = null
+    let started = false
 
-      gsap.set(cutLines, { yPercent: 118, opacity: 0.001 })
-      if (ctaBlock) gsap.set(ctaBlock, { y: 24, opacity: 0 })
+    const cutLines = root.querySelectorAll('[data-cut-line]')
+    const ctaBlock = root.querySelector('[data-cta-reveal]')
+    gsap.set(cutLines, { yPercent: 118, opacity: 0.001 })
+    if (ctaBlock) gsap.set(ctaBlock, { y: 24, opacity: 0 })
 
-      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } })
+    const playReveal = () => {
+      if (started) return
+      started = true
 
-      tl.to(
-        cutLines,
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.9,
-          stagger: 0.1,
-          ease: 'power4.out',
-        },
-        0.12,
-      )
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({ defaults: { ease: 'power4.out' } })
 
-      if (ctaBlock) {
         tl.to(
-          ctaBlock,
+          cutLines,
           {
-            y: 0,
+            yPercent: 0,
             opacity: 1,
-            duration: 0.7,
-            ease: 'power3.out',
+            duration: 0.9,
+            stagger: 0.1,
+            ease: 'power4.out',
           },
-          0.46,
+          0.12,
         )
-      }
-    }, heroRef)
 
-    return () => ctx.revert()
+        if (ctaBlock) {
+          tl.to(
+            ctaBlock,
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.7,
+              ease: 'power3.out',
+            },
+            0.46,
+          )
+        }
+      }, heroRef)
+    }
+
+    if (isStudioReady()) {
+      playReveal()
+    } else {
+      window.addEventListener(STUDIO_READY_EVENT, playReveal, { once: true })
+    }
+
+    const fallbackTimer = window.setTimeout(playReveal, 4800)
+
+    return () => {
+      window.removeEventListener(STUDIO_READY_EVENT, playReveal)
+      window.clearTimeout(fallbackTimer)
+      ctx?.revert()
+    }
   }, [locale])
 
   return (

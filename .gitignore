@@ -12,7 +12,8 @@
 
 # testing
 /coverage
-
+/media
+/public/images
 # next.js
 /.next/
 /out/

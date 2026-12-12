@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
+import { isStudioReady, STUDIO_READY_EVENT } from '@/components/ui/StudioPreloader'
 import type { FloatingIconItem } from '@/lib/hero-defaults'
 
 gsap.registerPlugin(MotionPathPlugin)
@@ -20,7 +21,7 @@ interface IconSlotMeta {
 // Curated motion slots along the sweeping halo arc (supports up to 7 icons from Payload CMS)
 const SLOT_SLOTS: IconSlotMeta[] = [
   {
-    sizeClass: 'w-13 h-13 sm:w-16 sm:h-16 lg:w-[74px] lg:h-[74px]',
+    sizeClass: 'w-14 h-14 sm:w-16 sm:h-16 lg:w-[74px] lg:h-[74px]',
     rotDeg: -10,
     hoverTiltDeg: 14,
     floatY: 7,
@@ -29,7 +30,7 @@ const SLOT_SLOTS: IconSlotMeta[] = [
     pathEndMobile: 1.0,
   },
   {
-    sizeClass: 'w-12 h-12 sm:w-16 sm:h-16 lg:w-[74px] lg:h-[74px]',
+    sizeClass: 'w-14 h-14 sm:w-16 sm:h-16 lg:w-[74px] lg:h-[74px]',
     rotDeg: -8,
     hoverTiltDeg: 12,
     floatY: -8,
@@ -47,7 +48,7 @@ const SLOT_SLOTS: IconSlotMeta[] = [
     pathEndMobile: 0.83,
   },
   {
-    sizeClass: 'w-11 h-11 sm:w-14 sm:h-14 lg:w-[68px] lg:h-[68px]',
+    sizeClass: 'w-14 h-14 sm:w-14 sm:h-14 lg:w-[68px] lg:h-[68px]',
     rotDeg: 14,
     hoverTiltDeg: -10,
     floatY: -7,
@@ -65,7 +66,7 @@ const SLOT_SLOTS: IconSlotMeta[] = [
     pathEndMobile: 0.65,
   },
   {
-    sizeClass: 'w-13 h-13 sm:w-[70px] sm:h-[70px] lg:w-[80px] lg:h-[80px]',
+    sizeClass: 'w-16 h-16 sm:w-[70px] sm:h-[70px] lg:w-[80px] lg:h-[80px]',
     rotDeg: 9,
     hoverTiltDeg: -11,
     floatY: 9,
@@ -74,7 +75,7 @@ const SLOT_SLOTS: IconSlotMeta[] = [
     pathEndMobile: 0.56,
   },
   {
-    sizeClass: 'w-13 h-13 sm:w-[70px] sm:h-[70px] lg:w-[78px] lg:h-[78px]',
+    sizeClass: 'w-16 h-16 sm:w-[70px] sm:h-[70px] lg:w-[78px] lg:h-[78px]',
     rotDeg: 8,
     hoverTiltDeg: -13,
     floatY: -8,
@@ -262,10 +263,26 @@ export function FloatingStudioIcons({
       }, stageRef)
     }
 
-    buildAnimation()
+    let hasStarted = false
+    const startWhenReady = () => {
+      if (hasStarted) return
+      hasStarted = true
+      buildAnimation()
+    }
+
+    if (prefersReduced || isStudioReady()) {
+      startWhenReady()
+    } else {
+      const slots = slotRefs.current.filter(Boolean) as HTMLDivElement[]
+      gsap.set(slots, { opacity: 0 })
+      window.addEventListener(STUDIO_READY_EVENT, startWhenReady, { once: true })
+    }
+
+    const fallbackTimer = window.setTimeout(startWhenReady, 4800)
 
     let resizeTimer: number | undefined
     const onResize = () => {
+      if (!hasStarted) return
       window.clearTimeout(resizeTimer)
       resizeTimer = window.setTimeout(() => {
         buildAnimation()
@@ -274,6 +291,8 @@ export function FloatingStudioIcons({
     window.addEventListener('resize', onResize)
 
     return () => {
+      window.removeEventListener(STUDIO_READY_EVENT, startWhenReady)
+      window.clearTimeout(fallbackTimer)
       window.clearTimeout(resizeTimer)
       window.removeEventListener('resize', onResize)
       floatTweensRef.current.forEach((tw) => tw?.kill())
