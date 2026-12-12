@@ -93,11 +93,13 @@ export interface Config {
     hero: Hero;
     navigation: Navigation;
     about: About;
+    contact: Contact;
   };
   globalsSelect: {
     hero: HeroSelect<false> | HeroSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     about: AboutSelect<false> | AboutSelect<true>;
+    contact: ContactSelect<false> | ContactSelect<true>;
   };
   locale: 'en' | 'ar';
   widgets: {
@@ -576,6 +578,43 @@ export interface ProjectsSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+}
+
+export interface Contact {
+  id: number;
+  headingLine1: string;
+  headingAccent: string;
+  intro: string;
+  email: string;
+  socials?:
+    | {
+        platformId: 'instagram' | 'behance' | 'whatsapp' | 'linkedin';
+        platform: string;
+        handle: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+export interface ContactSelect<T extends boolean = true> {
+  headingLine1?: T;
+  headingAccent?: T;
+  intro?: T;
+  email?: T;
+  socials?:
+    | T
+    | {
+        platformId?: T;
+        platform?: T;
+        handle?: T;
+        href?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 
 declare module 'payload' {

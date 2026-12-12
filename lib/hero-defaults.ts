@@ -99,6 +99,25 @@ export interface HeroContent {
   icons: FloatingIconItem[]
 }
 
+export interface SocialLinkItem {
+  id: 'instagram' | 'behance' | 'linkedin' | 'whatsapp'
+  platform: string
+  handle: string
+  href: string
+}
+
+export interface ContactContent {
+  eyebrow: string
+  headingLine1: string
+  headingAccent: string
+  intro: string
+  email: string
+  location: string
+  availability: string
+  projectTypes: string[]
+  socials: SocialLinkItem[]
+}
+
 export const DEFAULT_NAVIGATION: Record<Locale, NavigationContent> = {
   en: {
     brandName: 'MARAWAN',
@@ -843,4 +862,91 @@ export const DEFAULT_PROJECTS: Record<Locale, ProjectItem[]> = {
       ],
     },
   ],
+}
+
+export const DEFAULT_CONTACT: Record<Locale, ContactContent> = {
+  en: {
+    eyebrow: 'SEC. 04 // STUDIO BRIEF',
+    headingLine1: "let's design",
+    headingAccent: 'your space',
+    intro:
+      'Have an interior space, 3D visualization, or creative art commission in mind? Share the essentials of your brief below and let us shape something memorable.',
+    email: 'hello@marawanelbehery.studio',
+    location: 'Cairo, Egypt · Available Worldwide',
+    availability: 'Open for interior & design commissions',
+    projectTypes: [
+      'Interior Design',
+      '3D Visualization',
+      'Spatial Art',
+      'Brand & Visuals',
+    ],
+    socials: [
+      {
+        id: 'instagram',
+        platform: 'Instagram',
+        handle: '@',
+        href: 'https://instagram.com',
+      },
+      {
+        id: 'behance',
+        platform: 'Behance',
+        handle: 'behance.net/',
+        href: 'https://behance.net',
+      },
+      {
+        id: 'linkedin',
+        platform: 'LinkedIn',
+        handle: 'in/',
+        href: 'https://linkedin.com',
+      },
+      {
+        id: 'whatsapp',
+        platform: 'WhatsApp',
+        handle: 'Direct studio inquiry',
+        href: 'https://wa.me/',
+      },
+    ],
+  },
+  ar: {
+    eyebrow: 'القسم 04 // موجز مشروع جديد',
+    headingLine1: 'لنصمم معاً',
+    headingAccent: 'مساحتك القادمة',
+    intro:
+      'لديك مساحة داخلية أو تصور ثلاثي الأبعاد أو مشروع فني تود تنفيذه؟ شاركني تفاصيل فكرتك باختصار ولنحوّلها إلى واقع متقن.',
+    email: 'hello@marawanelbehery.studio',
+    location: 'القاهرة، مصر · متاح للمشاريع عالمياً',
+    availability: 'متاح لمشاريع التصميم الداخلي والفنون',
+    projectTypes: [
+      'تصميم داخلي',
+      'إظهار ثلاثي الأبعاد',
+      'توجيه مكاني وفني',
+      'هوية وبصريات',
+    ],
+    socials: [
+      {
+        id: 'instagram',
+        platform: 'إنستغرام',
+        handle: '@#',
+        href: 'https://instagram.com',
+      },
+      {
+        id: 'behance',
+        platform: 'بيهانس',
+        handle: 'behance.net/#',
+        href: 'https://behance.net',
+      },
+      {
+        id: 'linkedin',
+        platform: 'لينكدإن',
+        handle: 'in/#',
+        href: 'https://linkedin.com',
+      },
+      {
+        id: 'whatsapp',
+        platform: 'واتساب',
+        handle: 'تواصل مباشر مع الاستوديو',
+        href: 'https://wa.me/',
+      },
+    ],
+  },
 }

@@ -14,8 +14,10 @@ import { Projects } from './collections/Projects'
 import { Hero } from './globals/Hero'
 import { Navigation } from './globals/Navigation'
 import { About } from './globals/About'
+import { Contact } from './globals/Contact'
 import {
   DEFAULT_ABOUT,
+  DEFAULT_CONTACT,
   DEFAULT_HERO,
   DEFAULT_ICONS,
   DEFAULT_NAVIGATION,
@@ -52,7 +54,7 @@ export default buildConfig({
     fallback: true,
   },
   collections: [Users, Media, Projects],
-  globals: [Hero, Navigation, About],
+  globals: [Hero, Navigation, About, Contact],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -249,6 +251,64 @@ export default buildConfig({
               caption: c.caption,
               fallbackImage: c.imageUrl,
               tone: c.tone,
+            })),
+          },
+        })
+      }
+
+      // Seed Contact global for both EN & AR if not yet populated
+      const existingContactEn = await payload.findGlobal({
+        slug: 'contact',
+        locale: 'en',
+        fallbackLocale: false,
+      })
+      if (!existingContactEn?.email) {
+        await payload.updateGlobal({
+          slug: 'contact',
+          locale: 'en',
+          data: {
+            headingLine1: DEFAULT_CONTACT.en.headingLine1,
+            headingAccent: DEFAULT_CONTACT.en.headingAccent,
+            intro: DEFAULT_CONTACT.en.intro,
+            email: DEFAULT_CONTACT.en.email,
+            socials: DEFAULT_CONTACT.en.socials.map((s) => ({
+              platformId: s.id,
+              platform: s.platform,
+              handle: s.handle,
+              href: s.href,
+            })),
+          },
+        })
+      }
+
+      const existingContactAr = await payload.findGlobal({
+        slug: 'contact',
+        locale: 'ar',
+        fallbackLocale: false,
+      })
+      if (!existingContactAr?.intro) {
+        const currentContactEn = await payload.findGlobal({
+          slug: 'contact',
+          locale: 'en',
+        })
+        const existingSocials = Array.isArray(currentContactEn?.socials)
+          ? currentContactEn.socials
+          : []
+
+        await payload.updateGlobal({
+          slug: 'contact',
+          locale: 'ar',
+          data: {
+            headingLine1: DEFAULT_CONTACT.ar.headingLine1,
+            headingAccent: DEFAULT_CONTACT.ar.headingAccent,
+            intro: DEFAULT_CONTACT.ar.intro,
+            email: DEFAULT_CONTACT.ar.email,
+            socials: DEFAULT_CONTACT.ar.socials.map((s, idx) => ({
+              id: existingSocials[idx]?.id ?? undefined,
+              platformId: s.id,
+              platform: s.platform,
+              handle: s.handle,
+              href: s.href,
             })),
           },
         })

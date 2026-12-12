@@ -4,6 +4,7 @@ import config from '@payload-config'
 import type { Media, Project } from '@/payload-types'
 import {
   DEFAULT_ABOUT,
+  DEFAULT_CONTACT,
   DEFAULT_HERO,
   DEFAULT_ICONS,
   DEFAULT_NAVIGATION,
@@ -11,6 +12,7 @@ import {
   type AboutContent,
   type AboutSoftwareIcon,
   type AboutStudioCard,
+  type ContactContent,
   type FloatingIconItem,
   type HeroContent,
   type Locale,
@@ -130,22 +132,24 @@ export async function getPortfolioHeroData(locale: Locale): Promise<{
   hero: HeroContent
   navigation: NavigationContent
   about: AboutContent
+  contact: ContactContent
   projects: ProjectItem[]
 }> {
   'use cache'
-  cacheTag('hero', 'navigation', 'about', 'projects')
+  cacheTag('hero', 'navigation', 'about', 'contact', 'projects')
   cacheLife('minutes')
 
   const fallbackHero = DEFAULT_HERO[locale]
   const fallbackNav = DEFAULT_NAVIGATION[locale]
   const fallbackAbout = DEFAULT_ABOUT[locale]
+  const fallbackContact = DEFAULT_CONTACT[locale]
   const fallbackProjects = DEFAULT_PROJECTS[locale]
 
   try {
     const payloadConfig = await config
     const payload = await getPayload({ config: payloadConfig })
 
-    const [heroDoc, navDoc, aboutDoc, projectsResult] = await Promise.all([
+    const [heroDoc, navDoc, aboutDoc, contactDoc, projectsResult] = await Promise.all([
       payload.findGlobal({
         slug: 'hero',
         locale,
@@ -161,6 +165,13 @@ export async function getPortfolioHeroData(locale: Locale): Promise<{
         locale,
         depth: 1,
       }),
+      payload
+        .findGlobal({
+          slug: 'contact',
+          locale,
+          depth: 0,
+        })
+        .catch(() => null),
       payload.find({
         collection: 'projects',
         locale,
@@ -265,19 +276,41 @@ export async function getPortfolioHeroData(locale: Locale): Promise<{
       studioCards,
     }
 
+    const rawSocials = Array.isArray(contactDoc?.socials) ? contactDoc.socials : []
+    const contact: ContactContent = {
+      eyebrow: fallbackContact.eyebrow,
+      headingLine1: contactDoc?.headingLine1 || fallbackContact.headingLine1,
+      headingAccent: contactDoc?.headingAccent || fallbackContact.headingAccent,
+      intro: contactDoc?.intro || fallbackContact.intro,
+      email: contactDoc?.email || fallbackContact.email,
+      location: fallbackContact.location,
+      availability: fallbackContact.availability,
+      projectTypes: fallbackContact.projectTypes,
+      socials:
+        rawSocials.length > 0
+          ? rawSocials.map((s) => ({
+              id: s.platformId || 'instagram',
+              platform: s.platform || '',
+              handle: s.handle || '',
+              href: s.href || '#',
+            }))
+          : fallbackContact.socials,
+    }
+
     const projectDocs = Array.isArray(projectsResult?.docs) ? projectsResult.docs : []
     const projects: ProjectItem[] =
       projectDocs.length > 0
         ? projectDocs.map((doc, idx) => mapPayloadProject(doc, fallbackProjects, idx))
         : fallbackProjects
 
-    return { hero, navigation, about, projects }
+    return { hero, navigation, about, contact, projects }
   } catch (err) {
     console.warn('Payload fetch failed, using defaults:', err)
     return {
       hero: fallbackHero,
       navigation: fallbackNav,
       about: fallbackAbout,
+      contact: fallbackContact,
       projects: fallbackProjects,
     }
   }
