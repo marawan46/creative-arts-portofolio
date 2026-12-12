@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Aref_Ruqaa, Cairo, Caveat, Outfit, Plus_Jakarta_Sans, Space_Mono } from 'next/font/google'
 import { isLocale, LOCALES } from '@/lib/hero-defaults'
+import { getPortfolioHeroData } from '@/lib/payload-data'
 import '../styles.css'
 
 const outfit = Outfit({
@@ -57,16 +58,16 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>
 }): Promise<Metadata> {
   const { locale } = await params
-  if (locale === 'ar') {
-    return {
-      title: 'مروان البحيري — مصمم جرافيك وفنان بصري',
-      description: 'معرض أعمال مروان البحيري — مصمم جرافيك وفنان بصري.',
-    }
-  }
+  if (!isLocale(locale)) return {}
+
+  const { hero, about } = await getPortfolioHeroData(locale)
+  const role = [hero.titleLine1, hero.titleLine2].filter(Boolean).join(' ').trim()
+  const title = role ? `${hero.name} — ${role}` : hero.name
+  const description = about.manifesto || about.bio || title
+
   return {
-    title: 'Marawan Elbehery — Graphic Designer & Artist',
-    description:
-      'Art & design portfolio of Marawan Elbehery — graphic designer & visual artist.',
+    title,
+    description,
   }
 }
 

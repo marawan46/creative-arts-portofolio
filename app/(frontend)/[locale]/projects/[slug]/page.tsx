@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ProjectDetailView } from '@/components/projects/ProjectDetailView'
 import { isLocale, LOCALES } from '@/lib/hero-defaults'
-import { getAllProjectSlugs, getProjectDetailData } from '@/lib/payload-data'
+import { getAllProjectSlugs, getPortfolioHeroData, getProjectDetailData } from '@/lib/payload-data'
 
 export async function generateStaticParams() {
   const slugs = await getAllProjectSlugs()
@@ -23,11 +23,14 @@ export async function generateMetadata({
   const { locale, slug } = await params
   if (!isLocale(locale)) return {}
 
-  const { project } = await getProjectDetailData(locale, slug)
+  const [{ project }, { hero }] = await Promise.all([
+    getProjectDetailData(locale, slug),
+    getPortfolioHeroData(locale),
+  ])
   if (!project) return {}
 
   return {
-    title: `${project.title} — Marawan Elbehery`,
+    title: `${project.title} — ${hero.name}`,
     description: project.summary,
   }
 }

@@ -1,5 +1,5 @@
 import type { GlobalConfig } from 'payload'
-import { revalidateTag } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export const About: GlobalConfig = {
   slug: 'about',
@@ -15,6 +15,8 @@ export const About: GlobalConfig = {
       () => {
         try {
           revalidateTag('about', 'max')
+          revalidatePath('/en')
+          revalidatePath('/ar')
         } catch {
           // Ignore outside Next.js request context
         }
@@ -63,10 +65,10 @@ export const About: GlobalConfig = {
       name: 'bio',
       type: 'textarea',
       localized: true,
-      required: true,
+      required: false,
       label: {
-        en: 'Short Bio Paragraph',
-        ar: 'نبذة شخصية مختصرة',
+        en: 'Short Bio Paragraph (optional)',
+        ar: 'نبذة شخصية مختصرة (اختياري)',
       },
     },
     {
@@ -97,71 +99,76 @@ export const About: GlobalConfig = {
       ],
     },
     {
-      name: 'disciplines',
+      name: 'softwareIcons',
       type: 'array',
-      maxRows: 5,
+      maxRows: 16,
       label: {
-        en: 'Creative Disciplines',
-        ar: 'التخصصات الإبداعية',
+        en: 'Programs & Software Icons',
+        ar: 'أيقونات البرامج التي أعمل بها',
+      },
+      admin: {
+        description: {
+          en: 'Add icons for programs you use (e.g. 3ds Max, AutoCAD, Photoshop, Blender). Leave empty to hide this slot.',
+          ar: 'أضف أيقونات البرامج التي تستخدمها (مثل 3ds Max، AutoCAD، Photoshop). اتركه فارغاً لإخفاء القسم مؤقتاً.',
+        },
       },
       fields: [
         {
-          name: 'title',
+          name: 'name',
           type: 'text',
-          localized: true,
           required: true,
-          label: { en: 'Discipline Title', ar: 'التخصص' },
+          label: { en: 'Program Name', ar: 'اسم البرنامج' },
         },
         {
-          name: 'summary',
-          type: 'text',
-          localized: true,
+          name: 'icon',
+          type: 'upload',
+          relationTo: 'media',
           required: true,
-          label: { en: 'Short Description', ar: 'وصف قصير' },
-        },
-        {
-          name: 'tools',
-          type: 'text',
-          localized: true,
-          label: { en: 'Tools / Medium', ar: 'الأدوات' },
+          label: { en: 'Program Icon (PNG / SVG)', ar: 'أيقونة البرنامج (PNG / SVG)' },
         },
       ],
     },
     {
       name: 'studioCards',
       type: 'array',
-      maxRows: 6,
+      maxRows: 10,
       label: {
-        en: 'Draggable Studio Polaroid Cards',
-        ar: 'بطاقات الاستوديو القابلة للسحب',
+        en: 'About Background Marquee Images',
+        ar: 'صور الخلفية المتحركة لقسم من أنا',
+      },
+      admin: {
+        description: {
+          en: 'Upload images here to display in the About diagonal marquee wall. If empty, project covers are used automatically.',
+          ar: 'ارفع الصور هنا لتظهر في الخلفية المتحركة لقسم من أنا. إذا تُركت فارغة يتم استخدام أغلفة المشاريع تلقائياً.',
+        },
       },
       fields: [
         {
           name: 'tag',
           type: 'text',
           localized: true,
-          required: true,
-          label: { en: 'Card Tag', ar: 'الوسم' },
+          required: false,
+          label: { en: 'Label / Tag (optional)', ar: 'الوسم (اختياري)' },
         },
         {
           name: 'title',
           type: 'text',
           localized: true,
           required: true,
-          label: { en: 'Card Title', ar: 'عنوان البطاقة' },
+          label: { en: 'Image Title / Alt', ar: 'عنوان الصورة' },
         },
         {
           name: 'caption',
           type: 'text',
           localized: true,
-          required: true,
-          label: { en: 'Card Note', ar: 'ملاحظة قصيرة' },
+          required: false,
+          label: { en: 'Note (optional)', ar: 'ملاحظة قصيرة (اختياري)' },
         },
         {
           name: 'image',
           type: 'upload',
           relationTo: 'media',
-          label: { en: 'Custom Photo Upload (optional)', ar: 'صورة مخصصة (اختياري)' },
+          label: { en: 'Marquee Image Upload', ar: 'رفع صورة للخلفية' },
         },
         {
           name: 'fallbackImage',

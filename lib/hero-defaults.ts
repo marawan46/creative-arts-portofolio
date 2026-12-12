@@ -25,10 +25,9 @@ export interface FloatingIconItem {
   label: string
 }
 
-export interface AboutDisciplineItem {
-  title: string
-  summary: string
-  tools: string
+export interface AboutSoftwareIcon {
+  name: string
+  iconUrl: string
 }
 
 export interface AboutStudioCard {
@@ -37,6 +36,7 @@ export interface AboutStudioCard {
   caption: string
   imageUrl: string
   tone: 'light' | 'green' | 'dark'
+  isUploaded?: boolean
 }
 
 export interface AboutContent {
@@ -46,7 +46,7 @@ export interface AboutContent {
   bio: string
   locationLabel: string
   availabilityLabel: string
-  disciplines: AboutDisciplineItem[]
+  softwareIcons: AboutSoftwareIcon[]
   studioCards: AboutStudioCard[]
 }
 
@@ -183,28 +183,7 @@ export const DEFAULT_ABOUT: Record<Locale, AboutContent> = {
     bio: 'Between art school studio critiques and late-night Illustrator artboards, I love mixing hand-crafted imperfections with clean modern graphic systems. Every poster, brand mark, and 3D experiment starts with curiosity — and a sketchbook that never stays blank for long.',
     locationLabel: 'Based in Egypt',
     availabilityLabel: 'Open for creative projects',
-    disciplines: [
-      {
-        title: 'Brand & Visual Identity',
-        summary: 'Distinctive visual worlds, bold marks, and cohesive design systems.',
-        tools: 'Illustrator · Figma · Print',
-      },
-      {
-        title: 'Poster & Editorial Design',
-        summary: 'Expressive typography, rhythmic grids, and tactile print layouts.',
-        tools: 'InDesign · Typography · Layout',
-      },
-      {
-        title: 'Illustration & Mixed Media',
-        summary: 'Blending analog ink, brush textures, and crisp digital craft.',
-        tools: 'Photoshop · Procreate · Ink',
-      },
-      {
-        title: 'Motion & 3D Play',
-        summary: 'Bringing static graphic concepts to life with depth and movement.',
-        tools: 'Blender · After Effects · Web',
-      },
-    ],
+    softwareIcons: [],
     studioCards: [
       {
         tag: '01 · Portrait',
@@ -244,28 +223,7 @@ export const DEFAULT_ABOUT: Record<Locale, AboutContent> = {
     bio: 'بين جلسات الرسم في كلية الفنون وساعات التصميم المتأخرة، أعشق الدمج بين اللمسة اليدوية العفوية والأنظمة البصرية الحديثة. كل بوستر وهوية بصرية وتجربة ثلاثية الأبعاد تبدأ بفضول فني ودفتر اسكتش لا يهدأ.',
     locationLabel: 'مقيم في مصر',
     availabilityLabel: 'متاح للمشاريع الإبداعية',
-    disciplines: [
-      {
-        title: 'الهوية البصرية والعلامات',
-        summary: 'بناء عوالم بصرية متفردة وشعارات جريئة وأنظمة تصميم متماسكة.',
-        tools: 'Illustrator · Figma · طباعة',
-      },
-      {
-        title: 'تصميم البوسترات والمطبوعات',
-        summary: 'تايبوغرافي معبّر وشبكات بصرية إيقاعية وتكوينات فنية لافتة.',
-        tools: 'InDesign · تايبوغرافي · تخطيط',
-      },
-      {
-        title: 'الرسم والوسائط المختلطة',
-        summary: 'مزج خامات الحبر والفرشاة اليدوية مع الدقة الرقمية الحديثة.',
-        tools: 'Photoshop · Procreate · حبر',
-      },
-      {
-        title: 'الموشن والتجارب ثلاثية الأبعاد',
-        summary: 'إحياء التصاميم الجرافيكية بالعمق والحركة والتفاعل البصري.',
-        tools: 'Blender · After Effects · ويب',
-      },
-    ],
+    softwareIcons: [],
     studioCards: [
       {
         tag: '01 · البورتريه',

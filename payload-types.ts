@@ -428,22 +428,21 @@ export interface About {
   eyebrow: string;
   headingAccent: string;
   manifesto: string;
-  bio: string;
+  bio?: string | null;
   locationLabel: string;
   availabilityLabel: string;
-  disciplines?:
+  softwareIcons?:
     | {
-        title: string;
-        summary: string;
-        tools?: string | null;
+        name: string;
+        icon: number | Media;
         id?: string | null;
       }[]
     | null;
   studioCards?:
     | {
-        tag: string;
+        tag?: string | null;
         title: string;
-        caption: string;
+        caption?: string | null;
         image?: (number | null) | Media;
         fallbackImage?: string | null;
         tone?: ('light' | 'green' | 'dark') | null;
@@ -460,12 +459,11 @@ export interface AboutSelect<T extends boolean = true> {
   bio?: T;
   locationLabel?: T;
   availabilityLabel?: T;
-  disciplines?:
+  softwareIcons?:
     | T
     | {
-        title?: T;
-        summary?: T;
-        tools?: T;
+        name?: T;
+        icon?: T;
         id?: T;
       };
   studioCards?:

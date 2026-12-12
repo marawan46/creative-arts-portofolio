@@ -207,7 +207,6 @@ export default buildConfig({
             bio: DEFAULT_ABOUT.en.bio,
             locationLabel: DEFAULT_ABOUT.en.locationLabel,
             availabilityLabel: DEFAULT_ABOUT.en.availabilityLabel,
-            disciplines: DEFAULT_ABOUT.en.disciplines,
             studioCards: DEFAULT_ABOUT.en.studioCards.map((c) => ({
               tag: c.tag,
               title: c.title,
@@ -229,9 +228,6 @@ export default buildConfig({
           slug: 'about',
           locale: 'en',
         })
-        const existingDisc = Array.isArray(currentAboutEn?.disciplines)
-          ? currentAboutEn.disciplines
-          : []
         const existingCards = Array.isArray(currentAboutEn?.studioCards)
           ? currentAboutEn.studioCards
           : []
@@ -246,12 +242,6 @@ export default buildConfig({
             bio: DEFAULT_ABOUT.ar.bio,
             locationLabel: DEFAULT_ABOUT.ar.locationLabel,
             availabilityLabel: DEFAULT_ABOUT.ar.availabilityLabel,
-            disciplines: DEFAULT_ABOUT.ar.disciplines.map((d, idx) => ({
-              id: existingDisc[idx]?.id ?? undefined,
-              title: d.title,
-              summary: d.summary,
-              tools: d.tools,
-            })),
             studioCards: DEFAULT_ABOUT.ar.studioCards.map((c, idx) => ({
               id: existingCards[idx]?.id ?? undefined,
               tag: c.tag,

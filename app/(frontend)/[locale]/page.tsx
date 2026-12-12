@@ -21,7 +21,7 @@ export default async function LocaleHomePage({
   return (
     <main>
       <HeroSection locale={locale} hero={hero} navigation={navigation} />
-      <AboutSection locale={locale} about={about} projects={projects} />
+      <AboutSection locale={locale} about={about} heroName={hero.name} projects={projects} />
       <ProjectsSection locale={locale} projects={projects} />
     </main>
   )

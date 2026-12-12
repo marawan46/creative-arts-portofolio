@@ -14,6 +14,7 @@ gsap.registerPlugin(ScrollTrigger)
 interface AboutSectionProps {
   locale: Locale
   about: AboutContent
+  heroName?: string
   projects?: ProjectItem[]
 }
 
@@ -22,23 +23,39 @@ interface AboutSectionProps {
  * Full-bleed Great UI DiagonalMarqueeCarousel wall showcasing artwork cards,
  * paired with a focused, clean monochrome + Studio Green (#169C4B) text overlay.
  */
-export function AboutSection({ locale, about, projects = [] }: AboutSectionProps) {
+export function AboutSection({
+  locale,
+  about,
+  heroName,
+  projects = [],
+}: AboutSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null)
   const isRtl = locale === 'ar'
 
-  // Feed the diagonal marquee with Marawan's Payload project covers (falling back to studio cards)
+  // Prefer custom uploaded About marquee images from Payload CMS when present;
+  // otherwise fall back to Payload project covers (and finally default studio cards).
+  const uploadedAboutCards = about.studioCards.filter((c) => c.isUploaded)
   const marqueeCards: CardItem[] =
-    projects.length > 0
-      ? projects.map((p) => ({
-          id: p.slug,
-          url: p.coverUrl,
-          title: p.title,
-        }))
-      : about.studioCards.map((c, idx) => ({
-          id: `${c.tag}-${idx}`,
+    uploadedAboutCards.length > 0
+      ? uploadedAboutCards.map((c, idx) => ({
+          id: `${c.tag || 'about'}-${idx}`,
           url: c.imageUrl,
           title: c.title,
         }))
+      : projects.length > 0
+        ? projects.map((p) => ({
+            id: p.slug,
+            url: p.coverUrl,
+            title: p.title,
+          }))
+        : about.studioCards.map((c, idx) => ({
+            id: `${c.tag}-${idx}`,
+            url: c.imageUrl,
+            title: c.title,
+          }))
+
+  const displayName =
+    heroName?.trim() || (isRtl ? 'مروان البحيري' : 'marawan')
 
   useEffect(() => {
     const root = sectionRef.current
@@ -152,7 +169,7 @@ export function AboutSection({ locale, about, projects = [] }: AboutSectionProps
                   : 'font-[family-name:var(--font-display)] text-4xl lowercase leading-[1.06] tracking-[-0.04em] sm:text-5xl lg:text-6xl'
               }`}
             >
-              {isRtl ? 'مروان البحيري' : 'marawan'}
+              {displayName}
             </span>
           </span>
           <span className="cut-mask py-1 pe-2">
@@ -172,12 +189,51 @@ export function AboutSection({ locale, about, projects = [] }: AboutSectionProps
         {/* Concise About Me statement — clean, readable, not too much */}
         <p
           data-about-overlay-fade
-          className={`mt-6 max-w-2xl text-base leading-[1.75] text-white/88 sm:text-xl sm:leading-[1.7] ${
+          className={`mt-6 max-w-2xl text-base leading-[1.75] text-white/90 sm:text-xl sm:leading-[1.7] ${
             isRtl ? 'font-[family-name:var(--font-arabic-sans)]' : 'font-medium'
           }`}
         >
           {about.manifesto}
         </p>
+
+        {/* Short Bio Paragraph */}
+        {about.bio ? (
+          <p
+            data-about-overlay-fade
+            className={`mt-4 max-w-xl text-sm leading-[1.8] text-white/70 sm:text-base ${
+              isRtl ? 'font-[family-name:var(--font-arabic-sans)]' : 'font-normal'
+            }`}
+          >
+            {about.bio}
+          </p>
+        ) : null}
+
+        {/* Programs & Software Icons Slot (empty until populated in Payload CMS) */}
+        <div
+          data-about-software-slot
+          data-about-overlay-fade
+          aria-label={isRtl ? 'البرامج التي أعمل بها' : 'Programs I work with'}
+          className={
+            about.softwareIcons.length > 0
+              ? 'mt-7 flex flex-wrap items-center justify-center gap-3'
+              : 'mt-6 min-h-4 w-full'
+          }
+        >
+          {about.softwareIcons.map((program, idx) => (
+            <div
+              key={`${program.name}-${idx}`}
+              title={program.name}
+              className="group relative flex h-12 w-12 items-center justify-center rounded-xl border border-white/15 bg-black/40 p-2.5 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#22C55E]/70 hover:bg-black/60 sm:h-13 sm:w-13"
+            >
+              <img
+                src={program.iconUrl}
+                alt={program.name}
+                loading="lazy"
+                className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
+              />
+            </div>
+          ))}
+        </div>
 
         {/* Subtle single-line studio status footer */}
         <div

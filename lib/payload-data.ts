@@ -9,6 +9,7 @@ import {
   DEFAULT_NAVIGATION,
   DEFAULT_PROJECTS,
   type AboutContent,
+  type AboutSoftwareIcon,
   type AboutStudioCard,
   type FloatingIconItem,
   type HeroContent,
@@ -217,8 +218,21 @@ export async function getPortfolioHeroData(locale: Locale): Promise<{
       ctaHref: navDoc?.ctaHref || fallbackNav.ctaHref,
     }
 
-    const rawDisciplines = Array.isArray(aboutDoc?.disciplines) ? aboutDoc.disciplines : []
+    const rawSoftwareIcons = Array.isArray(aboutDoc?.softwareIcons) ? aboutDoc.softwareIcons : []
     const rawCards = Array.isArray(aboutDoc?.studioCards) ? aboutDoc.studioCards : []
+
+    const softwareIcons: AboutSoftwareIcon[] = rawSoftwareIcons.reduce<AboutSoftwareIcon[]>(
+      (acc, item) => {
+        const iconUrl = extractMediaUrl(item.icon, '')
+        if (!iconUrl) return acc
+        acc.push({
+          name: item.name || '',
+          iconUrl,
+        })
+        return acc
+      },
+      [],
+    )
 
     const studioCards: AboutStudioCard[] =
       rawCards.length > 0
@@ -228,12 +242,14 @@ export async function getPortfolioHeroData(locale: Locale): Promise<{
               typeof card.fallbackImage === 'string' && card.fallbackImage.trim().length > 0
                 ? card.fallbackImage.trim()
                 : def.imageUrl
+            const uploadedUrl = extractMediaUrl(card.image, '')
             return {
               tag: card.tag || def.tag,
               title: card.title || def.title,
               caption: card.caption || def.caption,
-              imageUrl: extractMediaUrl(card.image, fallbackPath),
+              imageUrl: uploadedUrl || fallbackPath,
               tone: card.tone || def.tone,
+              isUploaded: Boolean(uploadedUrl),
             }
           })
         : fallbackAbout.studioCards
@@ -245,14 +261,7 @@ export async function getPortfolioHeroData(locale: Locale): Promise<{
       bio: aboutDoc?.bio || fallbackAbout.bio,
       locationLabel: aboutDoc?.locationLabel || fallbackAbout.locationLabel,
       availabilityLabel: aboutDoc?.availabilityLabel || fallbackAbout.availabilityLabel,
-      disciplines:
-        rawDisciplines.length > 0
-          ? rawDisciplines.map((d) => ({
-              title: d.title || '',
-              summary: d.summary || '',
-              tools: d.tools || '',
-            }))
-          : fallbackAbout.disciplines,
+      softwareIcons,
       studioCards,
     }
 
