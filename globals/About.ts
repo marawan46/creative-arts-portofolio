@@ -14,7 +14,7 @@ export const About: GlobalConfig = {
     afterChange: [
       () => {
         try {
-          revalidateTag('about', 'max')
+          revalidateTag('about', { expire: 0 })
           revalidatePath('/en')
           revalidatePath('/ar')
         } catch {

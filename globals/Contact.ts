@@ -14,7 +14,7 @@ export const Contact: GlobalConfig = {
     afterChange: [
       () => {
         try {
-          revalidateTag('contact', 'max')
+          revalidateTag('contact', { expire: 0 })
           revalidatePath('/en')
           revalidatePath('/ar')
         } catch {

@@ -1,5 +1,5 @@
 import type { GlobalConfig } from 'payload'
-import { revalidateTag } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export const Navigation: GlobalConfig = {
   slug: 'navigation',
@@ -14,7 +14,9 @@ export const Navigation: GlobalConfig = {
     afterChange: [
       () => {
         try {
-          revalidateTag('navigation', 'max')
+          revalidateTag('navigation', { expire: 0 })
+          revalidatePath('/en')
+          revalidatePath('/ar')
         } catch {
           // Ignore when invoked outside a Next.js request context (e.g. CLI seed)
         }

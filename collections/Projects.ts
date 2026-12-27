@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { revalidateTag } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
@@ -18,7 +18,10 @@ export const Projects: CollectionConfig = {
     afterChange: [
       () => {
         try {
-          revalidateTag('projects', 'max')
+          revalidateTag('projects', { expire: 0 })
+          revalidatePath('/en')
+          revalidatePath('/ar')
+          revalidatePath('/[locale]/projects/[slug]', 'page')
         } catch {
           // Ignore outside Next.js request context
         }
@@ -27,7 +30,10 @@ export const Projects: CollectionConfig = {
     afterDelete: [
       () => {
         try {
-          revalidateTag('projects', 'max')
+          revalidateTag('projects', { expire: 0 })
+          revalidatePath('/en')
+          revalidatePath('/ar')
+          revalidatePath('/[locale]/projects/[slug]', 'page')
         } catch {
           // Ignore outside Next.js request context
         }
